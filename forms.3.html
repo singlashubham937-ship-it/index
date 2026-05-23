@@ -1,0 +1,83 @@
+<body>
+    <form>
+        <h1>Event Regestraion Form</h1>
+        <p>please fill up the form below to register for event </p>
+        <fieldset><legend>personal information</legend>
+            <p><label>full name:</label><br>
+            <input type="text" placeholder="john doe"></p>
+            <p>
+                <label>email address:</label><br>
+                <input type="email" placeholder="johndoe@gmail.com">
+            </p>
+            <p>
+                <label>Phone number:</label><br>
+                <input type="number" placeholder="(9123) 456-7890">
+            </p>
+            <p>
+                <label>DATE OF BIRTH</label><br>
+                <input type="date">
+            </p>
+
+        </fieldset><br>
+        <fieldset><legend>address</legend>
+            <p>
+                <label>street address</label><br>
+                <input type="text" placeholder="123 main st">
+            </p>
+            <p>
+                <label>city:</label><br>
+                <input type="text">
+            </p>
+            <p>
+                <label>state/province</label><br>
+                <input type="text">
+            </p>
+            <p>
+                <label>ZIP/postal Code</label><br>
+                <input input="text">
+            </p>
+            <p>
+                <label>country</label><br>
+                <select>--select country--<option>india</option></select>
+            </p>
+            </fieldset>
+            <br>
+            <p>
+                <fieldset>
+                    <legend>event preferences</legend>
+                    <p>select the sessions you would like to attend:<br>
+                    <input type="checkbox"><label>keynote address</label><br>
+                    <input type="checkbox"><label>workshop:advanced techniques</label><br>
+                    <input type="checkbox"><label>Networking Event</label><br>
+                    <input type="checkbox"><label>Panel discussion:Industry Trends</label></p><br>
+                    <label>Dietary restrictions:</label><br>
+                    <textarea placeholder="please mention any dietary restrictions(if applicable)..."></textarea>
+                </fieldset>
+            </p>
+            <p>
+                <fieldset>
+                    <legend>payment</legend>
+                    <p><label>select payment method:</label><br>
+                    <select aria-placeholder="--select payment method--">
+                        <option>upi</option></select></p><br>
+                    <p><label>Credit card number(if applicable):</label><br>
+                        <input type="text" placeholder="1234 5678 9012 3456"></p><br>
+                    <p><label>Expiration Date:</label><br>
+                    <input type="date"></p><br>
+                    <p>
+                        <label>CVV(3-digit Code):</label><br>
+                        <input type="number" maxlength="3">
+                    </p>
+                </fieldset>
+            <p>
+                <fieldset>
+                    <legend>Terms and conditions</legend>
+                    <input type="checkbox">
+                    <label>I agree to the terms and conditions</label>
+                </fieldset>
+            </p>
+            <p>
+                <button type="submit">Complete Registration</button>
+            </p>
+    </form>
+</body>

@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Weather App</title>
+
+<style>
+    *{
+        margin:0;
+        padding:0;
+        box-sizing:border-box;
+        font-family: Arial, sans-serif;
+    }
+
+    body{
+        height:100vh;
+        display:flex;
+        justify-content:center;
+        align-items:center;
+        background: linear-gradient(135deg,#4facfe,#00f2fe);
+    }
+
+    .container{
+        background:white;
+        padding:30px;
+        border-radius:15px;
+        text-align:center;
+        width:300px;
+        box-shadow:0 10px 25px rgba(0,0,0,0.2);
+    }
+
+    input{
+        width:80%;
+        padding:10px;
+        border-radius:10px;
+        border:1px solid #ccc;
+        margin-bottom:10px;
+    }
+
+    button{
+        padding:10px 15px;
+        border:none;
+        border-radius:10px;
+        background:#4facfe;
+        color:white;
+        cursor:pointer;
+    }
+
+    button:hover{
+        background:#00c6ff;
+    }
+
+    .weather{
+        margin-top:20px;
+    }
+
+    .temp{
+        font-size:30px;
+        font-weight:bold;
+    }
+
+    .condition{
+        color:gray;
+    }
+</style>
+</head>
+
+<body>
+
+<div class="container">
+    <h2>Weather App 🌤️</h2>
+
+    <input type="text" id="city" placeholder="Enter city name">
+    <br>
+    <button onclick="getWeather()">Search</button>
+
+    <div class="weather" id="weatherBox">
+        <!-- Weather data will appear here -->
+    </div>
+</div>
+
+<script>
+    async function getWeather(){
+        let city = document.getElementById("city").value;
+
+        if(city === ""){
+            alert("Enter a city name");
+            return;
+        }
+
+        let apiKey = "9257167e24c74f8195f175442262803";
+        let url = `http://api.weatherapi.com/v1/current.json?key=${apiKey}&q=${city}&aqi=yes`;
+
+        try{
+            let response = await fetch(url);
+            let data = await response.json();
+
+            console.log(data);
+
+            document.getElementById("weatherBox").innerHTML = `
+                <h3>${data.location.name}, ${data.location.country}</h3>
+                <div class="temp">${data.current.temp_f}°f</div>
+                <div class="condition">${data.current.condition.text}</div>
+                <img src="${data.current.condition.icon}">
+            `;
+        }
+        catch(error){
+            alert("Error fetching data");
+            console.log(error);
+        }
+    }
+</script>
+
+</body>
+</html>

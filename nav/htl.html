@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Light box animation</title>
+  <style>
+    body{
+      text-align: center;
+    }
+    a img{
+      height: 40vh;
+      width: 20vw;
+      transition: transform 0.5s ease;
+    }
+    .lightbox{
+      background-color: rgba(0,0,0,0.8);
+      position: absolute;
+      top:0;
+      left:0;
+      height: 100%;
+      width: 100%;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.8s;
+    }
+    .lightbox:target{
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .close{
+      position: absolute;
+      top:0;
+      left:0;
+      height: 100%;
+      width: 100%;
+
+    }
+    a img:hover{
+      transform: scale(1.1);
+    }
+  </style>
+</head>
+<body>
+  <a href="#img1"><img src="i.webp" alt="insta"></a>
+  <a href="#img2"><img src="378079.jpg" alt="fb"></a>
+  <a href="#img3"><img src="603479.png" alt="twitter"></a>
+
+  <div class="lightbox" id="img1">
+    <a href="#" class="close"></a>
+    <img src="i.webp" alt="insta">
+  </div>
+  <div class="lightbox" id="img2">
+     <a href="#" class="close"></a>
+    <img src="378079.jpg" alt="fb">
+  </div>
+  <div class="lightbox" id="img3">
+     <a href="#" class="close"></a>
+    <img src="603479.png" alt="twitter">
+  </div>
+
+  
+</body>
+</html>

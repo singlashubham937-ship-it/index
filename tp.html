@@ -1,0 +1,994 @@
+<!doctype html>
+<html lang="en" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FRN – Flood Relief Navigator</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.263.0/dist/umd/lucide.min.js"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&amp;family=Space+Mono:wght@400;700&amp;display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            navy: '#0a1628',
+            deepblue: '#0f2340',
+            accent: '#f97316',
+            safety: '#3b82f6',
+            seafoam: '#06b6d4',
+            slate: '#1e293b',
+          },
+          fontFamily: {
+            sans: ['DM Sans', 'sans-serif'],
+            mono: ['Space Mono', 'monospace'],
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    html { height: 100%; }
+    body { height: 100%; margin: 0; }
+    .app-root { height: 100%; overflow-y: auto; overflow-x: hidden; }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    @keyframes slideRight {
+      from { opacity: 0; transform: translateX(-40px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+    @keyframes pulse-glow {
+      0%, 100% { box-shadow: 0 0 20px rgba(249, 115, 22, 0.3); }
+      50% { box-shadow: 0 0 40px rgba(249, 115, 22, 0.6); }
+    }
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+    @keyframes wave {
+      0% { transform: translateX(0) scaleY(1); }
+      50% { transform: translateX(-25%) scaleY(0.8); }
+      100% { transform: translateX(-50%) scaleY(1); }
+    }
+    .anim-fade-up { animation: fadeUp 0.7s ease-out both; }
+    .anim-fade-in { animation: fadeIn 0.8s ease-out both; }
+    .anim-slide-right { animation: slideRight 0.6s ease-out both; }
+    .anim-float { animation: float 3s ease-in-out infinite; }
+    .delay-1 { animation-delay: 0.1s; }
+    .delay-2 { animation-delay: 0.2s; }
+    .delay-3 { animation-delay: 0.3s; }
+    .delay-4 { animation-delay: 0.4s; }
+    .delay-5 { animation-delay: 0.5s; }
+    .delay-6 { animation-delay: 0.6s; }
+    .delay-7 { animation-delay: 0.7s; }
+    .delay-8 { animation-delay: 0.8s; }
+
+    .nav-link {
+      position: relative;
+      padding: 4px 0;
+      transition: color 0.2s;
+    }
+    .nav-link::after {
+      content: '';
+      position: absolute;
+      bottom: 0; left: 0;
+      width: 0; height: 2px;
+      background: #f97316;
+      transition: width 0.3s;
+    }
+    .nav-link:hover::after, .nav-link.active::after {
+      width: 100%;
+    }
+
+    .card-hover {
+      transition: transform 0.3s, box-shadow 0.3s;
+    }
+    .card-hover:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 40px rgba(0,0,0,0.3);
+    }
+
+    .gradient-border {
+      position: relative;
+    }
+    .gradient-border::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      padding: 1px;
+      background: linear-gradient(135deg, #f97316, #3b82f6, #06b6d4);
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+    }
+
+    .timeline-line {
+      position: absolute;
+      left: 20px;
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      background: linear-gradient(to bottom, #f97316, #3b82f6, #06b6d4);
+    }
+    @media (min-width: 768px) {
+      .timeline-line {
+        left: 50%;
+        transform: translateX(-1px);
+      }
+    }
+
+    .wave-bg {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 200%;
+      height: 60px;
+      background: repeating-linear-gradient(90deg,
+        transparent 0, transparent 40px,
+        rgba(59,130,246,0.08) 40px, rgba(59,130,246,0.08) 80px
+      );
+      animation: wave 8s linear infinite;
+      opacity: 0.5;
+    }
+
+    .section-divider {
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(59,130,246,0.3), rgba(249,115,22,0.3), transparent);
+    }
+
+    ::-webkit-scrollbar { width: 8px; }
+    ::-webkit-scrollbar-track { background: #0a1628; }
+    ::-webkit-scrollbar-thumb { background: #1e3a5f; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #2d5a8a; }
+
+    .mob-menu {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.4s ease;
+    }
+    .mob-menu.open {
+      max-height: 600px;
+    }
+  </style>
+  <style>body { box-sizing: border-box; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+ </head>
+ <body class="h-full bg-navy text-gray-200 font-sans">
+  <div class="app-root w-full" id="app-root"><!-- Navigation -->
+   <nav class="fixed top-0 left-0 right-0 z-50 bg-navy/90 backdrop-blur-md border-b border-white/5" id="main-nav">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6">
+     <div class="flex items-center justify-between h-16"><a href="#home" class="flex items-center gap-2 cursor-pointer" onclick="navigateTo('home')">
+       <div class="w-9 h-9 rounded-lg bg-gradient-to-br from-accent to-safety flex items-center justify-center"><i data-lucide="navigation" class="w-5 h-5 text-white"></i>
+       </div><span class="font-mono font-bold text-lg text-white" id="nav-title">FRN</span> </a>
+      <div class="hidden lg:flex items-center gap-6 text-sm"><a class="nav-link text-gray-300 hover:text-white cursor-pointer active" data-nav="home" onclick="navigateTo('home')">Home</a> <a class="nav-link text-gray-300 hover:text-white cursor-pointer" data-nav="problem" onclick="navigateTo('problem')">Problem</a> <a class="nav-link text-gray-300 hover:text-white cursor-pointer" data-nav="solution" onclick="navigateTo('solution')">Solution</a> <a class="nav-link text-gray-300 hover:text-white cursor-pointer" data-nav="technical" onclick="navigateTo('technical')">Tech</a> <a class="nav-link text-gray-300 hover:text-white cursor-pointer" data-nav="features" onclick="navigateTo('features')">Features</a> <a class="nav-link text-gray-300 hover:text-white cursor-pointer" data-nav="impact" onclick="navigateTo('impact')">Impact</a> <a class="nav-link text-gray-300 hover:text-white cursor-pointer" data-nav="timeline" onclick="navigateTo('timeline')">Timeline</a> <a class="nav-link text-gray-300 hover:text-white cursor-pointer" data-nav="budget" onclick="navigateTo('budget')">Budget</a> <a class="nav-link text-gray-300 hover:text-white cursor-pointer" data-nav="startup" onclick="navigateTo('startup')">Vision</a> <a class="nav-link text-gray-300 hover:text-white cursor-pointer" data-nav="team" onclick="navigateTo('team')">Team</a> <a class="nav-link text-gray-300 hover:text-white cursor-pointer" data-nav="references" onclick="navigateTo('references')">Refs</a>
+      </div><button class="lg:hidden text-gray-300 hover:text-white" id="mob-toggle" aria-label="Toggle menu"> <i data-lucide="menu" class="w-6 h-6"></i> </button>
+     </div>
+     <div class="mob-menu lg:hidden" id="mob-menu">
+      <div class="flex flex-col gap-2 pb-4 text-sm"><a class="py-2 px-3 rounded hover:bg-white/5 text-gray-300 cursor-pointer" onclick="navigateTo('home');closeMobile()">Home</a> <a class="py-2 px-3 rounded hover:bg-white/5 text-gray-300 cursor-pointer" onclick="navigateTo('problem');closeMobile()">Problem Statement</a> <a class="py-2 px-3 rounded hover:bg-white/5 text-gray-300 cursor-pointer" onclick="navigateTo('solution');closeMobile()">Proposed Solution</a> <a class="py-2 px-3 rounded hover:bg-white/5 text-gray-300 cursor-pointer" onclick="navigateTo('technical');closeMobile()">Technical Approach</a> <a class="py-2 px-3 rounded hover:bg-white/5 text-gray-300 cursor-pointer" onclick="navigateTo('features');closeMobile()">Features</a> <a class="py-2 px-3 rounded hover:bg-white/5 text-gray-300 cursor-pointer" onclick="navigateTo('impact');closeMobile()">Impact &amp; Benefits</a> <a class="py-2 px-3 rounded hover:bg-white/5 text-gray-300 cursor-pointer" onclick="navigateTo('timeline');closeMobile()">Timeline</a> <a class="py-2 px-3 rounded hover:bg-white/5 text-gray-300 cursor-pointer" onclick="navigateTo('budget');closeMobile()">Budget</a> <a class="py-2 px-3 rounded hover:bg-white/5 text-gray-300 cursor-pointer" onclick="navigateTo('startup');closeMobile()">Startup Vision</a> <a class="py-2 px-3 rounded hover:bg-white/5 text-gray-300 cursor-pointer" onclick="navigateTo('team');closeMobile()">Team</a> <a class="py-2 px-3 rounded hover:bg-white/5 text-gray-300 cursor-pointer" onclick="navigateTo('references');closeMobile()">References</a>
+      </div>
+     </div>
+    </div>
+   </nav><!-- ===================== HOME ===================== -->
+   <section id="page-home" class="page-section min-h-full relative overflow-hidden pt-16">
+    <div class="absolute inset-0 overflow-hidden pointer-events-none">
+     <div class="absolute top-20 right-10 w-72 h-72 bg-safety/5 rounded-full blur-3xl"></div>
+     <div class="absolute bottom-20 left-10 w-96 h-96 bg-accent/5 rounded-full blur-3xl"></div>
+     <div class="wave-bg"></div>
+    </div>
+    <div class="relative max-w-7xl mx-auto px-4 sm:px-6 py-12 md:py-20">
+     <div class="grid md:grid-cols-2 gap-12 items-center min-h-[70%]">
+      <div>
+       <div class="anim-fade-up"><span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-accent/10 border border-accent/20 text-accent text-xs font-mono mb-6"> <i data-lucide="shield-alert" class="w-3.5 h-3.5"></i> DISASTER MANAGEMENT &amp; PUBLIC SAFETY </span>
+       </div>
+       <h1 class="text-4xl sm:text-5xl lg:text-6xl font-bold text-white leading-tight anim-fade-up delay-1" id="hero-title">Flood Relief<br><span class="bg-gradient-to-r from-accent via-safety to-seafoam bg-clip-text text-transparent">Navigator</span></h1>
+       <p class="mt-4 text-base sm:text-lg text-gray-400 font-mono anim-fade-up delay-2" id="hero-tagline">"Navigating floods with safety, clarity, and trust."</p>
+       <p class="mt-6 text-gray-300 leading-relaxed max-w-lg anim-fade-up delay-3">FRN is an intelligent mobile disaster navigation platform that provides verified safe routes, real-time hazard alerts, and offline maps to help flood-affected communities reach safety faster.</p>
+       <div class="mt-8 flex flex-wrap gap-3 anim-fade-up delay-4"><button onclick="navigateTo('solution')" class="px-6 py-3 rounded-lg bg-gradient-to-r from-accent to-orange-600 text-white font-semibold text-sm hover:shadow-lg hover:shadow-accent/25 transition-all"> Explore Solution → </button> <button onclick="navigateTo('team')" class="px-6 py-3 rounded-lg border border-white/10 text-gray-300 hover:bg-white/5 font-semibold text-sm transition-all"> Meet the Team </button>
+       </div>
+      </div>
+      <div class="flex justify-center anim-fade-in delay-3">
+       <div class="relative"><!-- Flood illustration SVG -->
+        <svg class="w-72 h-72 sm:w-96 sm:h-96 anim-float" viewbox="0 0 400 400" fill="none"><circle cx="200" cy="200" r="180" fill="url(#grad1)" opacity="0.15" /> <defs>
+          <lineargradient id="grad1" x1="0" y1="0" x2="400" y2="400">
+           <stop offset="0%" stop-color="#3b82f6" />
+           <stop offset="100%" stop-color="#06b6d4" />
+          </lineargradient>
+         </defs> <!-- Water waves --> <path d="M40 260 Q80 240 120 260 Q160 280 200 260 Q240 240 280 260 Q320 280 360 260 L360 350 Q320 370 280 350 Q240 330 200 350 Q160 370 120 350 Q80 330 40 350 Z" fill="#3b82f6" opacity="0.3" /> <path d="M40 280 Q80 260 120 280 Q160 300 200 280 Q240 260 280 280 Q320 300 360 280 L360 370 Q320 390 280 370 Q240 350 200 370 Q160 390 120 370 Q80 350 40 370 Z" fill="#3b82f6" opacity="0.2" /> <!-- House --> <rect x="155" y="150" width="90" height="70" rx="3" fill="#1e293b" stroke="#f97316" stroke-width="2" /> <polygon points="150,155 200,110 250,155" fill="#1e293b" stroke="#f97316" stroke-width="2" /> <rect x="180" y="180" width="20" height="40" fill="#f97316" opacity="0.6" rx="2" /> <rect x="210" y="170" width="15" height="15" fill="#06b6d4" opacity="0.4" rx="1" /> <!-- Location pin --> <g transform="translate(280, 90)">
+          <path d="M0 0 C0 -30 40 -30 40 0 C40 20 20 45 20 45 C20 45 0 20 0 0Z" fill="#f97316" />
+          <circle cx="20" cy="5" r="8" fill="#0a1628" />
+         </g> <!-- Signal waves from pin --> <circle cx="300" cy="80" r="25" stroke="#f97316" stroke-width="1" fill="none" opacity="0.4" /> <circle cx="300" cy="80" r="40" stroke="#f97316" stroke-width="0.5" fill="none" opacity="0.2" /> <!-- Route line --> <path d="M130 200 Q160 170 200 180 Q250 190 280 140 Q295 115 300 95" stroke="#06b6d4" stroke-width="2" stroke-dasharray="6 4" fill="none" />
+        </svg>
+       </div>
+      </div>
+     </div><!-- Quick features -->
+     <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mt-12">
+      <div class="p-4 rounded-xl bg-white/[0.03] border border-white/5 card-hover anim-fade-up delay-4">
+       <div class="w-10 h-10 rounded-lg bg-safety/10 flex items-center justify-center mb-3"><i data-lucide="route" class="w-5 h-5 text-safety"></i>
+       </div>
+       <h3 class="text-sm font-semibold text-white">Safe Routes</h3>
+       <p class="text-xs text-gray-500 mt-1">AI-optimized flood-avoiding paths</p>
+      </div>
+      <div class="p-4 rounded-xl bg-white/[0.03] border border-white/5 card-hover anim-fade-up delay-5">
+       <div class="w-10 h-10 rounded-lg bg-accent/10 flex items-center justify-center mb-3"><i data-lucide="wifi-off" class="w-5 h-5 text-accent"></i>
+       </div>
+       <h3 class="text-sm font-semibold text-white">Offline Maps</h3>
+       <p class="text-xs text-gray-500 mt-1">Works without connectivity</p>
+      </div>
+      <div class="p-4 rounded-xl bg-white/[0.03] border border-white/5 card-hover anim-fade-up delay-6">
+       <div class="w-10 h-10 rounded-lg bg-seafoam/10 flex items-center justify-center mb-3"><i data-lucide="tent" class="w-5 h-5 text-seafoam"></i>
+       </div>
+       <h3 class="text-sm font-semibold text-white">Rescue Camps</h3>
+       <p class="text-xs text-gray-500 mt-1">Verified camp locations</p>
+      </div>
+      <div class="p-4 rounded-xl bg-white/[0.03] border border-white/5 card-hover anim-fade-up delay-7">
+       <div class="w-10 h-10 rounded-lg bg-red-500/10 flex items-center justify-center mb-3"><i data-lucide="alert-triangle" class="w-5 h-5 text-red-400"></i>
+       </div>
+       <h3 class="text-sm font-semibold text-white">Hazard Alerts</h3>
+       <p class="text-xs text-gray-500 mt-1">Real-time danger warnings</p>
+      </div>
+     </div>
+     <div class="mt-6 text-center anim-fade-up delay-8">
+      <p class="text-xs text-gray-600 font-mono">Department of Computer Applications • Life Warriors Team</p>
+     </div>
+    </div>
+   </section><!-- ===================== PROBLEM ===================== -->
+   <section id="page-problem" class="page-section hidden min-h-full pt-16">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-12 md:py-20">
+     <div class="text-center mb-12 anim-fade-up"><span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-red-500/10 border border-red-500/20 text-red-400 text-xs font-mono mb-4"> <i data-lucide="alert-octagon" class="w-3.5 h-3.5"></i> PROBLEM STATEMENT </span>
+      <h2 class="text-3xl sm:text-4xl font-bold text-white">The Crisis We're Solving</h2>
+      <p class="mt-3 text-gray-400 max-w-2xl mx-auto">Recent floods across Punjab have exposed critical gaps in disaster response infrastructure, leaving communities vulnerable and disconnected.</p>
+     </div>
+     <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+      <div class="p-6 rounded-2xl bg-white/[0.03] border border-white/5 card-hover anim-fade-up delay-1">
+       <div class="w-12 h-12 rounded-xl bg-red-500/10 flex items-center justify-center mb-4"><i data-lucide="map-pin-off" class="w-6 h-6 text-red-400"></i>
+       </div>
+       <h3 class="text-lg font-semibold text-white mb-2">No Verified Safe Routes</h3>
+       <p class="text-sm text-gray-400 leading-relaxed">Victims navigate blindly through potentially flooded roads. Standard GPS apps like Google Maps don't account for real-time flood conditions or water levels.</p>
+      </div>
+      <div class="p-6 rounded-2xl bg-white/[0.03] border border-white/5 card-hover anim-fade-up delay-2">
+       <div class="w-12 h-12 rounded-xl bg-orange-500/10 flex items-center justify-center mb-4"><i data-lucide="eye-off" class="w-6 h-6 text-orange-400"></i>
+       </div>
+       <h3 class="text-lg font-semibold text-white mb-2">No Hazard Visualization</h3>
+       <p class="text-sm text-gray-400 leading-relaxed">Flood danger zones, submerged areas, and structural damage are invisible to evacuees. There's no visual representation of real-time risk levels.</p>
+      </div>
+      <div class="p-6 rounded-2xl bg-white/[0.03] border border-white/5 card-hover anim-fade-up delay-3">
+       <div class="w-12 h-12 rounded-xl bg-yellow-500/10 flex items-center justify-center mb-4"><i data-lucide="unplug" class="w-6 h-6 text-yellow-400"></i>
+       </div>
+       <h3 class="text-lg font-semibold text-white mb-2">Poor Coordination</h3>
+       <p class="text-sm text-gray-400 leading-relaxed">Victims, NGOs, government agencies, and volunteers operate in silos. There's no unified platform to coordinate rescue and relief efforts effectively.</p>
+      </div>
+      <div class="p-6 rounded-2xl bg-white/[0.03] border border-white/5 card-hover anim-fade-up delay-4">
+       <div class="w-12 h-12 rounded-xl bg-blue-500/10 flex items-center justify-center mb-4"><i data-lucide="wifi-off" class="w-6 h-6 text-blue-400"></i>
+       </div>
+       <h3 class="text-lg font-semibold text-white mb-2">Network Failures</h3>
+       <p class="text-sm text-gray-400 leading-relaxed">During severe floods, cellular networks collapse. Most digital tools become useless precisely when they're needed most, leaving people stranded.</p>
+      </div>
+      <div class="p-6 rounded-2xl bg-white/[0.03] border border-white/5 card-hover anim-fade-up delay-5">
+       <div class="w-12 h-12 rounded-xl bg-purple-500/10 flex items-center justify-center mb-4"><i data-lucide="user-x" class="w-6 h-6 text-purple-400"></i>
+       </div>
+       <h3 class="text-lg font-semibold text-white mb-2">Unverified Volunteers</h3>
+       <p class="text-sm text-gray-400 leading-relaxed">Volunteer information is unvetted, creating safety risks for vulnerable populations. Trust becomes a critical issue in high-stress situations.</p>
+      </div>
+      <div class="p-6 rounded-2xl bg-white/[0.03] border border-white/5 card-hover anim-fade-up delay-6">
+       <div class="w-12 h-12 rounded-xl bg-accent/10 flex items-center justify-center mb-4"><i data-lucide="megaphone" class="w-6 h-6 text-accent"></i>
+       </div>
+       <h3 class="text-lg font-semibold text-white mb-2">Punjab Flood Crisis</h3>
+       <p class="text-sm text-gray-400 leading-relaxed">Recent devastating floods in Punjab exposed all these challenges simultaneously, highlighting the urgent need for an integrated disaster navigation solution.</p>
+      </div>
+     </div>
+    </div>
+   </section><!-- ===================== SOLUTION ===================== -->
+   <section id="page-solution" class="page-section hidden min-h-full pt-16">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-12 md:py-20">
+     <div class="text-center mb-12 anim-fade-up"><span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-green-500/10 border border-green-500/20 text-green-400 text-xs font-mono mb-4"> <i data-lucide="lightbulb" class="w-3.5 h-3.5"></i> PROPOSED SOLUTION </span>
+      <h2 class="text-3xl sm:text-4xl font-bold text-white">Introducing FRN</h2>
+      <p class="mt-3 text-gray-400 max-w-2xl mx-auto">A mobile disaster navigation system that ensures every flood victim can find the safest path to rescue — even offline.</p>
+     </div><!-- Core features grid -->
+     <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5 mb-16">
+      <div class="group p-5 rounded-2xl bg-gradient-to-b from-safety/5 to-transparent border border-safety/10 card-hover anim-fade-up delay-1"><i data-lucide="navigation" class="w-8 h-8 text-safety mb-3"></i>
+       <h3 class="font-semibold text-white">Safest Route Navigation</h3>
+       <p class="text-sm text-gray-400 mt-2">AI-powered routing that avoids flood zones, damaged roads, and high-risk areas in real time.</p>
+      </div>
+      <div class="group p-5 rounded-2xl bg-gradient-to-b from-accent/5 to-transparent border border-accent/10 card-hover anim-fade-up delay-2"><i data-lucide="shield-check" class="w-8 h-8 text-accent mb-3"></i>
+       <h3 class="font-semibold text-white">Flood Avoidance</h3>
+       <p class="text-sm text-gray-400 mt-2">Dynamic hazard mapping that continuously updates danger zones based on water level data.</p>
+      </div>
+      <div class="group p-5 rounded-2xl bg-gradient-to-b from-seafoam/5 to-transparent border border-seafoam/10 card-hover anim-fade-up delay-3"><i data-lucide="tent" class="w-8 h-8 text-seafoam mb-3"></i>
+       <h3 class="font-semibold text-white">Rescue Camp Locator</h3>
+       <p class="text-sm text-gray-400 mt-2">Instantly find and navigate to the nearest verified relief camps with real-time capacity data.</p>
+      </div>
+      <div class="group p-5 rounded-2xl bg-gradient-to-b from-purple-500/5 to-transparent border border-purple-500/10 card-hover anim-fade-up delay-4"><i data-lucide="download-cloud" class="w-8 h-8 text-purple-400 mb-3"></i>
+       <h3 class="font-semibold text-white">Offline Functionality</h3>
+       <p class="text-sm text-gray-400 mt-2">Full navigation capability without internet. Pre-loaded maps and routes work when networks fail.</p>
+      </div>
+      <div class="group p-5 rounded-2xl bg-gradient-to-b from-green-500/5 to-transparent border border-green-500/10 card-hover anim-fade-up delay-5"><i data-lucide="badge-check" class="w-8 h-8 text-green-400 mb-3"></i>
+       <h3 class="font-semibold text-white">Verified Volunteers</h3>
+       <p class="text-sm text-gray-400 mt-2">Authenticated volunteer database ensures trust and safety for all rescue interactions.</p>
+      </div>
+      <div class="group p-5 rounded-2xl bg-gradient-to-b from-yellow-500/5 to-transparent border border-yellow-500/10 card-hover anim-fade-up delay-6"><i data-lucide="scan-eye" class="w-8 h-8 text-yellow-400 mb-3"></i>
+       <h3 class="font-semibold text-white">Safety Visualization</h3>
+       <p class="text-sm text-gray-400 mt-2">Color-coded safety maps showing danger levels, safe corridors, and shelter availability.</p>
+      </div>
+     </div><!-- Connection diagram -->
+     <div class="rounded-2xl bg-white/[0.03] border border-white/5 p-8 anim-fade-up delay-4">
+      <h3 class="text-center text-lg font-semibold text-white mb-8">Unified Stakeholder Platform</h3>
+      <div class="flex flex-wrap justify-center items-center gap-4 md:gap-6">
+       <div class="flex flex-col items-center gap-2">
+        <div class="w-16 h-16 rounded-full bg-red-500/10 border-2 border-red-500/30 flex items-center justify-center"><i data-lucide="heart" class="w-7 h-7 text-red-400"></i>
+        </div><span class="text-xs text-gray-400 font-mono">Victims</span>
+       </div>
+       <div class="text-safety text-2xl font-mono hidden sm:block">
+        ⟷
+       </div>
+       <div class="flex flex-col items-center gap-2">
+        <div class="w-16 h-16 rounded-full bg-accent/10 border-2 border-accent/30 flex items-center justify-center"><i data-lucide="navigation" class="w-7 h-7 text-accent"></i>
+        </div><span class="text-xs font-mono font-bold text-accent">FRN</span>
+       </div>
+       <div class="text-safety text-2xl font-mono hidden sm:block">
+        ⟷
+       </div>
+       <div class="flex flex-col items-center gap-2">
+        <div class="w-16 h-16 rounded-full bg-green-500/10 border-2 border-green-500/30 flex items-center justify-center"><i data-lucide="hand-helping" class="w-7 h-7 text-green-400"></i>
+        </div><span class="text-xs text-gray-400 font-mono">NGOs</span>
+       </div>
+       <div class="text-safety text-2xl font-mono hidden sm:block">
+        ⟷
+       </div>
+       <div class="flex flex-col items-center gap-2">
+        <div class="w-16 h-16 rounded-full bg-safety/10 border-2 border-safety/30 flex items-center justify-center"><i data-lucide="landmark" class="w-7 h-7 text-safety"></i>
+        </div><span class="text-xs text-gray-400 font-mono">Government</span>
+       </div>
+       <div class="text-safety text-2xl font-mono hidden sm:block">
+        ⟷
+       </div>
+       <div class="flex flex-col items-center gap-2">
+        <div class="w-16 h-16 rounded-full bg-purple-500/10 border-2 border-purple-500/30 flex items-center justify-center"><i data-lucide="users" class="w-7 h-7 text-purple-400"></i>
+        </div><span class="text-xs text-gray-400 font-mono">Volunteers</span>
+       </div>
+      </div>
+     </div>
+    </div>
+   </section><!-- ===================== TECHNICAL ===================== -->
+   <section id="page-technical" class="page-section hidden min-h-full pt-16">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-12 md:py-20">
+     <div class="text-center mb-12 anim-fade-up"><span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-seafoam/10 border border-seafoam/20 text-seafoam text-xs font-mono mb-4"> <i data-lucide="cpu" class="w-3.5 h-3.5"></i> TECHNICAL APPROACH </span>
+      <h2 class="text-3xl sm:text-4xl font-bold text-white">Under the Hood</h2>
+      <p class="mt-3 text-gray-400 max-w-2xl mx-auto font-mono text-sm">Core Principle: Safe, Accessible, Verified Navigation</p>
+     </div><!-- Tech Stack -->
+     <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5 mb-12">
+      <div class="p-5 rounded-2xl bg-white/[0.03] border border-white/5 card-hover anim-fade-up delay-1">
+       <div class="flex items-center gap-3 mb-3">
+        <div class="w-10 h-10 rounded-lg bg-purple-500/10 flex items-center justify-center"><i data-lucide="smartphone" class="w-5 h-5 text-purple-400"></i>
+        </div>
+        <div>
+         <h4 class="text-sm font-semibold text-white">Frontend</h4>
+         <p class="text-xs text-gray-500">Kotlin + MapLibre</p>
+        </div>
+       </div>
+       <p class="text-sm text-gray-400">Native Android app with interactive map rendering, smooth gestures, and real-time layer updates.</p>
+      </div>
+      <div class="p-5 rounded-2xl bg-white/[0.03] border border-white/5 card-hover anim-fade-up delay-2">
+       <div class="flex items-center gap-3 mb-3">
+        <div class="w-10 h-10 rounded-lg bg-safety/10 flex items-center justify-center"><i data-lucide="git-branch" class="w-5 h-5 text-safety"></i>
+        </div>
+        <div>
+         <h4 class="text-sm font-semibold text-white">Routing Engine</h4>
+         <p class="text-xs text-gray-500">GraphHopper</p>
+        </div>
+       </div>
+       <p class="text-sm text-gray-400">Open-source routing with custom safety-weighted algorithm that penalizes flood zones and hazardous roads.</p>
+      </div>
+      <div class="p-5 rounded-2xl bg-white/[0.03] border border-white/5 card-hover anim-fade-up delay-3">
+       <div class="flex items-center gap-3 mb-3">
+        <div class="w-10 h-10 rounded-lg bg-accent/10 flex items-center justify-center"><i data-lucide="server" class="w-5 h-5 text-accent"></i>
+        </div>
+        <div>
+         <h4 class="text-sm font-semibold text-white">Backend</h4>
+         <p class="text-xs text-gray-500">Kotlin + OpenStreetMap</p>
+        </div>
+       </div>
+       <p class="text-sm text-gray-400">Lightweight server handling data sync, hazard updates, and volunteer verification with OSM data.</p>
+      </div>
+      <div class="p-5 rounded-2xl bg-white/[0.03] border border-white/5 card-hover anim-fade-up delay-4">
+       <div class="flex items-center gap-3 mb-3">
+        <div class="w-10 h-10 rounded-lg bg-green-500/10 flex items-center justify-center"><i data-lucide="database" class="w-5 h-5 text-green-400"></i>
+        </div>
+        <div>
+         <h4 class="text-sm font-semibold text-white">Database</h4>
+         <p class="text-xs text-gray-500">SQLite + R-Tree Index</p>
+        </div>
+       </div>
+       <p class="text-sm text-gray-400">Efficient spatial queries with R-Tree indexing for lightning-fast hazard zone lookups and proximity searches.</p>
+      </div>
+      <div class="p-5 rounded-2xl bg-white/[0.03] border border-white/5 card-hover anim-fade-up delay-5">
+       <div class="flex items-center gap-3 mb-3">
+        <div class="w-10 h-10 rounded-lg bg-seafoam/10 flex items-center justify-center"><i data-lucide="hard-drive" class="w-5 h-5 text-seafoam"></i>
+        </div>
+        <div>
+         <h4 class="text-sm font-semibold text-white">Offline Maps</h4>
+         <p class="text-xs text-gray-500">MBTiles</p>
+        </div>
+       </div>
+       <p class="text-sm text-gray-400">Compact tile-based map storage that keeps full navigation capability available without any internet.</p>
+      </div>
+      <div class="p-5 rounded-2xl bg-white/[0.03] border border-white/5 card-hover anim-fade-up delay-6">
+       <div class="flex items-center gap-3 mb-3">
+        <div class="w-10 h-10 rounded-lg bg-red-500/10 flex items-center justify-center"><i data-lucide="shield" class="w-5 h-5 text-red-400"></i>
+        </div>
+        <div>
+         <h4 class="text-sm font-semibold text-white">Safety Algorithm</h4>
+         <p class="text-xs text-gray-500">Weighted Routing</p>
+        </div>
+       </div>
+       <p class="text-sm text-gray-400">Custom algorithm penalizes flood zones, highways, and structurally unsafe roads to always find the safest path.</p>
+      </div>
+     </div><!-- Algorithm visualization -->
+     <div class="rounded-2xl bg-white/[0.03] border border-white/5 p-6 md:p-8 anim-fade-up delay-4">
+      <h3 class="text-lg font-semibold text-white mb-4 font-mono">Safety-Weighted Routing</h3>
+      <div class="grid md:grid-cols-3 gap-4">
+       <div class="p-4 rounded-xl bg-red-500/5 border border-red-500/10">
+        <div class="flex items-center gap-2 mb-2">
+         <div class="w-3 h-3 rounded-full bg-red-500"></div><span class="text-sm font-semibold text-red-400">High Penalty</span>
+        </div>
+        <ul class="text-xs text-gray-400 space-y-1.5 ml-5 list-disc">
+         <li>Active flood zones</li>
+         <li>Submerged highways</li>
+         <li>Structural damage areas</li>
+        </ul>
+       </div>
+       <div class="p-4 rounded-xl bg-yellow-500/5 border border-yellow-500/10">
+        <div class="flex items-center gap-2 mb-2">
+         <div class="w-3 h-3 rounded-full bg-yellow-500"></div><span class="text-sm font-semibold text-yellow-400">Medium Penalty</span>
+        </div>
+        <ul class="text-xs text-gray-400 space-y-1.5 ml-5 list-disc">
+         <li>Low-lying roads</li>
+         <li>Unverified conditions</li>
+         <li>Congested routes</li>
+        </ul>
+       </div>
+       <div class="p-4 rounded-xl bg-green-500/5 border border-green-500/10">
+        <div class="flex items-center gap-2 mb-2">
+         <div class="w-3 h-3 rounded-full bg-green-500"></div><span class="text-sm font-semibold text-green-400">Safe Passage</span>
+        </div>
+        <ul class="text-xs text-gray-400 space-y-1.5 ml-5 list-disc">
+         <li>Elevated roads</li>
+         <li>Verified clear paths</li>
+         <li>Near rescue camps</li>
+        </ul>
+       </div>
+      </div>
+     </div>
+    </div>
+   </section><!-- ===================== FEATURES ===================== -->
+   <section id="page-features" class="page-section hidden min-h-full pt-16">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-12 md:py-20">
+     <div class="text-center mb-12 anim-fade-up"><span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-accent/10 border border-accent/20 text-accent text-xs font-mono mb-4"> <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> FEATURE SET </span>
+      <h2 class="text-3xl sm:text-4xl font-bold text-white">Powerful Features</h2>
+      <p class="mt-3 text-gray-400 max-w-2xl mx-auto">Every feature designed with one goal: getting people to safety faster.</p>
+     </div>
+     <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div class="group relative p-6 rounded-2xl bg-white/[0.03] border border-white/5 card-hover overflow-hidden anim-fade-up delay-1">
+       <div class="absolute top-0 right-0 w-20 h-20 bg-gradient-to-bl from-green-500/10 to-transparent rounded-bl-full"></div>
+       <div class="w-10 h-10 rounded-lg bg-green-500/10 flex items-center justify-center mb-4"><i data-lucide="palette" class="w-5 h-5 text-green-400"></i>
+       </div>
+       <h3 class="text-sm font-semibold text-white mb-2">Safety Color Coding</h3>
+       <p class="text-xs text-gray-400">Intuitive red-yellow-green visual system for instant risk assessment of any area.</p>
+      </div>
+      <div class="group relative p-6 rounded-2xl bg-white/[0.03] border border-white/5 card-hover overflow-hidden anim-fade-up delay-2">
+       <div class="absolute top-0 right-0 w-20 h-20 bg-gradient-to-bl from-accent/10 to-transparent rounded-bl-full"></div>
+       <div class="w-10 h-10 rounded-lg bg-accent/10 flex items-center justify-center mb-4"><i data-lucide="gauge" class="w-5 h-5 text-accent"></i>
+       </div>
+       <h3 class="text-sm font-semibold text-white mb-2">Risk Level Indicators</h3>
+       <p class="text-xs text-gray-400">Real-time risk scores for every route and area based on multiple hazard data sources.</p>
+      </div>
+      <div class="group relative p-6 rounded-2xl bg-white/[0.03] border border-white/5 card-hover overflow-hidden anim-fade-up delay-3">
+       <div class="absolute top-0 right-0 w-20 h-20 bg-gradient-to-bl from-red-500/10 to-transparent rounded-bl-full"></div>
+       <div class="w-10 h-10 rounded-lg bg-red-500/10 flex items-center justify-center mb-4"><i data-lucide="alert-triangle" class="w-5 h-5 text-red-400"></i>
+       </div>
+       <h3 class="text-sm font-semibold text-white mb-2">Hazard Warnings</h3>
+       <p class="text-xs text-gray-400">Push alerts and on-map warnings when approaching dangerous zones or rising waters.</p>
+      </div>
+      <div class="group relative p-6 rounded-2xl bg-white/[0.03] border border-white/5 card-hover overflow-hidden anim-fade-up delay-4">
+       <div class="absolute top-0 right-0 w-20 h-20 bg-gradient-to-bl from-safety/10 to-transparent rounded-bl-full"></div>
+       <div class="w-10 h-10 rounded-lg bg-safety/10 flex items-center justify-center mb-4"><i data-lucide="wifi-off" class="w-5 h-5 text-safety"></i>
+       </div>
+       <h3 class="text-sm font-semibold text-white mb-2">Offline Mode</h3>
+       <p class="text-xs text-gray-400">Complete navigation without internet using pre-cached MBTiles and local routing data.</p>
+      </div>
+      <div class="group relative p-6 rounded-2xl bg-white/[0.03] border border-white/5 card-hover overflow-hidden anim-fade-up delay-5">
+       <div class="absolute top-0 right-0 w-20 h-20 bg-gradient-to-bl from-yellow-500/10 to-transparent rounded-bl-full"></div>
+       <div class="w-10 h-10 rounded-lg bg-yellow-500/10 flex items-center justify-center mb-4"><i data-lucide="bell-ring" class="w-5 h-5 text-yellow-400"></i>
+       </div>
+       <h3 class="text-sm font-semibold text-white mb-2">Adaptive Alerts</h3>
+       <p class="text-xs text-gray-400">Smart alerts that adjust urgency and frequency based on your proximity to danger zones.</p>
+      </div>
+      <div class="group relative p-6 rounded-2xl bg-white/[0.03] border border-white/5 card-hover overflow-hidden anim-fade-up delay-6">
+       <div class="absolute top-0 right-0 w-20 h-20 bg-gradient-to-bl from-seafoam/10 to-transparent rounded-bl-full"></div>
+       <div class="w-10 h-10 rounded-lg bg-seafoam/10 flex items-center justify-center mb-4"><i data-lucide="users" class="w-5 h-5 text-seafoam"></i>
+       </div>
+       <h3 class="text-sm font-semibold text-white mb-2">Crowdsourced Updates</h3>
+       <p class="text-xs text-gray-400">Community-powered hazard reports that improve navigation accuracy in real time.</p>
+      </div>
+      <div class="group relative p-6 rounded-2xl bg-white/[0.03] border border-white/5 card-hover overflow-hidden anim-fade-up delay-7">
+       <div class="absolute top-0 right-0 w-20 h-20 bg-gradient-to-bl from-purple-500/10 to-transparent rounded-bl-full"></div>
+       <div class="w-10 h-10 rounded-lg bg-purple-500/10 flex items-center justify-center mb-4"><i data-lucide="tent" class="w-5 h-5 text-purple-400"></i>
+       </div>
+       <h3 class="text-sm font-semibold text-white mb-2">Verified Camps</h3>
+       <p class="text-xs text-gray-400">Government and NGO verified rescue camp listings with capacity and resource data.</p>
+      </div>
+      <div class="group relative p-6 rounded-2xl bg-white/[0.03] border border-white/5 card-hover overflow-hidden anim-fade-up delay-8">
+       <div class="absolute top-0 right-0 w-20 h-20 bg-gradient-to-bl from-pink-500/10 to-transparent rounded-bl-full"></div>
+       <div class="w-10 h-10 rounded-lg bg-pink-500/10 flex items-center justify-center mb-4"><i data-lucide="sliders" class="w-5 h-5 text-pink-400"></i>
+       </div>
+       <h3 class="text-sm font-semibold text-white mb-2">Route Customization</h3>
+       <p class="text-xs text-gray-400">Personalize route preferences for mobility needs, vehicle type, and risk tolerance.</p>
+      </div>
+     </div>
+    </div>
+   </section><!-- ===================== IMPACT ===================== -->
+   <section id="page-impact" class="page-section hidden min-h-full pt-16">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-12 md:py-20">
+     <div class="text-center mb-12 anim-fade-up"><span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-green-500/10 border border-green-500/20 text-green-400 text-xs font-mono mb-4"> <i data-lucide="trending-up" class="w-3.5 h-3.5"></i> IMPACT &amp; BENEFITS </span>
+      <h2 class="text-3xl sm:text-4xl font-bold text-white">Making a Difference</h2>
+     </div>
+     <div class="grid md:grid-cols-2 gap-8"><!-- Social -->
+      <div class="rounded-2xl bg-gradient-to-b from-accent/5 to-transparent border border-accent/10 p-8 anim-fade-up delay-1">
+       <h3 class="text-xl font-bold text-accent mb-6 flex items-center gap-3"><i data-lucide="heart" class="w-6 h-6"></i> Social Benefits</h3>
+       <div class="space-y-5">
+        <div class="flex gap-4">
+         <div class="w-10 h-10 rounded-full bg-accent/10 flex items-center justify-center flex-shrink-0 mt-0.5"><i data-lucide="zap" class="w-5 h-5 text-accent"></i>
+         </div>
+         <div>
+          <h4 class="text-sm font-semibold text-white">Faster Evacuation</h4>
+          <p class="text-xs text-gray-400 mt-1">Optimized safe routes reduce evacuation time by guiding people away from danger zones instantly.</p>
+         </div>
+        </div>
+        <div class="flex gap-4">
+         <div class="w-10 h-10 rounded-full bg-accent/10 flex items-center justify-center flex-shrink-0 mt-0.5"><i data-lucide="heart-pulse" class="w-5 h-5 text-accent"></i>
+         </div>
+         <div>
+          <h4 class="text-sm font-semibold text-white">Reduced Casualties</h4>
+          <p class="text-xs text-gray-400 mt-1">Verified safe routes and real-time hazard alerts help prevent flood-related injuries and deaths.</p>
+         </div>
+        </div>
+        <div class="flex gap-4">
+         <div class="w-10 h-10 rounded-full bg-accent/10 flex items-center justify-center flex-shrink-0 mt-0.5"><i data-lucide="link" class="w-5 h-5 text-accent"></i>
+         </div>
+         <div>
+          <h4 class="text-sm font-semibold text-white">Better Coordination</h4>
+          <p class="text-xs text-gray-400 mt-1">Unified platform connects victims, NGOs, government, and volunteers for efficient relief operations.</p>
+         </div>
+        </div>
+        <div class="flex gap-4">
+         <div class="w-10 h-10 rounded-full bg-accent/10 flex items-center justify-center flex-shrink-0 mt-0.5"><i data-lucide="shield-check" class="w-5 h-5 text-accent"></i>
+         </div>
+         <div>
+          <h4 class="text-sm font-semibold text-white">Increased Public Trust</h4>
+          <p class="text-xs text-gray-400 mt-1">Verified information and transparent operations build confidence in disaster response systems.</p>
+         </div>
+        </div>
+       </div>
+      </div><!-- Technical -->
+      <div class="rounded-2xl bg-gradient-to-b from-safety/5 to-transparent border border-safety/10 p-8 anim-fade-up delay-2">
+       <h3 class="text-xl font-bold text-safety mb-6 flex items-center gap-3"><i data-lucide="cpu" class="w-6 h-6"></i> Technical Benefits</h3>
+       <div class="space-y-5">
+        <div class="flex gap-4">
+         <div class="w-10 h-10 rounded-full bg-safety/10 flex items-center justify-center flex-shrink-0 mt-0.5"><i data-lucide="wifi-off" class="w-5 h-5 text-safety"></i>
+         </div>
+         <div>
+          <h4 class="text-sm font-semibold text-white">Offline-First Architecture</h4>
+          <p class="text-xs text-gray-400 mt-1">System designed to work primarily offline with MBTiles and local SQLite, syncing data when connectivity resumes.</p>
+         </div>
+        </div>
+        <div class="flex gap-4">
+         <div class="w-10 h-10 rounded-full bg-safety/10 flex items-center justify-center flex-shrink-0 mt-0.5"><i data-lucide="expand" class="w-5 h-5 text-safety"></i>
+         </div>
+         <div>
+          <h4 class="text-sm font-semibold text-white">Scalable Architecture</h4>
+          <p class="text-xs text-gray-400 mt-1">Modular design supports scaling from local deployments to state-wide and national disaster coverage.</p>
+         </div>
+        </div>
+        <div class="flex gap-4">
+         <div class="w-10 h-10 rounded-full bg-safety/10 flex items-center justify-center flex-shrink-0 mt-0.5"><i data-lucide="route" class="w-5 h-5 text-safety"></i>
+         </div>
+         <div>
+          <h4 class="text-sm font-semibold text-white">Safety-Focused Routing</h4>
+          <p class="text-xs text-gray-400 mt-1">Custom GraphHopper implementation prioritizes human safety over shortest distance in all pathfinding.</p>
+         </div>
+        </div>
+       </div>
+      </div>
+     </div>
+    </div>
+   </section><!-- ===================== TIMELINE ===================== -->
+   <section id="page-timeline" class="page-section hidden min-h-full pt-16">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-12 md:py-20">
+     <div class="text-center mb-12 anim-fade-up"><span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-safety/10 border border-safety/20 text-safety text-xs font-mono mb-4"> <i data-lucide="calendar" class="w-3.5 h-3.5"></i> PROJECT TIMELINE </span>
+      <h2 class="text-3xl sm:text-4xl font-bold text-white">Development Roadmap</h2>
+      <p class="mt-3 text-gray-400">5-month development cycle from research to deployment</p>
+     </div>
+     <div class="relative">
+      <div class="timeline-line"></div>
+      <div class="space-y-8 md:space-y-12"><!-- Month 1 -->
+       <div class="relative flex flex-col md:flex-row md:items-center anim-fade-up delay-1">
+        <div class="md:w-1/2 md:text-right md:pr-12 pl-12 md:pl-0">
+         <div class="p-5 rounded-2xl bg-white/[0.03] border border-white/5 card-hover inline-block text-left"><span class="text-xs font-mono text-accent">Month 1</span>
+          <h3 class="text-base font-semibold text-white mt-1">Requirements &amp; Data Collection</h3>
+          <p class="text-sm text-gray-400 mt-2">Stakeholder interviews, flood data gathering, OSM data preparation, and system requirements analysis.</p>
+         </div>
+        </div>
+        <div class="absolute left-3 md:left-1/2 md:-translate-x-1/2 w-10 h-10 rounded-full bg-navy border-2 border-accent flex items-center justify-center z-10"><span class="text-xs font-bold text-accent">1</span>
+        </div>
+        <div class="md:w-1/2 md:pl-12"></div>
+       </div><!-- Month 2 -->
+       <div class="relative flex flex-col md:flex-row md:items-center anim-fade-up delay-2">
+        <div class="md:w-1/2 md:pr-12 hidden md:block"></div>
+        <div class="absolute left-3 md:left-1/2 md:-translate-x-1/2 w-10 h-10 rounded-full bg-navy border-2 border-safety flex items-center justify-center z-10"><span class="text-xs font-bold text-safety">2</span>
+        </div>
+        <div class="md:w-1/2 md:pl-12 pl-12">
+         <div class="p-5 rounded-2xl bg-white/[0.03] border border-white/5 card-hover inline-block text-left"><span class="text-xs font-mono text-safety">Month 2</span>
+          <h3 class="text-base font-semibold text-white mt-1">Backend &amp; Hazard Model</h3>
+          <p class="text-sm text-gray-400 mt-2">Backend infrastructure, SQLite R-Tree setup, hazard zone modeling, and safety weight algorithm development.</p>
+         </div>
+        </div>
+       </div><!-- Month 3 -->
+       <div class="relative flex flex-col md:flex-row md:items-center anim-fade-up delay-3">
+        <div class="md:w-1/2 md:text-right md:pr-12 pl-12 md:pl-0">
+         <div class="p-5 rounded-2xl bg-white/[0.03] border border-white/5 card-hover inline-block text-left"><span class="text-xs font-mono text-seafoam">Month 3</span>
+          <h3 class="text-base font-semibold text-white mt-1">App Development &amp; Routing</h3>
+          <p class="text-sm text-gray-400 mt-2">Kotlin app build, MapLibre integration, GraphHopper routing implementation, and offline MBTiles integration.</p>
+         </div>
+        </div>
+        <div class="absolute left-3 md:left-1/2 md:-translate-x-1/2 w-10 h-10 rounded-full bg-navy border-2 border-seafoam flex items-center justify-center z-10"><span class="text-xs font-bold text-seafoam">3</span>
+        </div>
+        <div class="md:w-1/2 md:pl-12"></div>
+       </div><!-- Month 4 -->
+       <div class="relative flex flex-col md:flex-row md:items-center anim-fade-up delay-4">
+        <div class="md:w-1/2 md:pr-12 hidden md:block"></div>
+        <div class="absolute left-3 md:left-1/2 md:-translate-x-1/2 w-10 h-10 rounded-full bg-navy border-2 border-purple-400 flex items-center justify-center z-10"><span class="text-xs font-bold text-purple-400">4</span>
+        </div>
+        <div class="md:w-1/2 md:pl-12 pl-12">
+         <div class="p-5 rounded-2xl bg-white/[0.03] border border-white/5 card-hover inline-block text-left"><span class="text-xs font-mono text-purple-400">Month 4</span>
+          <h3 class="text-base font-semibold text-white mt-1">Testing &amp; UI Improvement</h3>
+          <p class="text-sm text-gray-400 mt-2">Comprehensive testing, user experience refinement, accessibility improvements, and performance optimization.</p>
+         </div>
+        </div>
+       </div><!-- Month 5 -->
+       <div class="relative flex flex-col md:flex-row md:items-center anim-fade-up delay-5">
+        <div class="md:w-1/2 md:text-right md:pr-12 pl-12 md:pl-0">
+         <div class="p-5 rounded-2xl bg-white/[0.03] border border-white/5 card-hover inline-block text-left"><span class="text-xs font-mono text-green-400">Month 5</span>
+          <h3 class="text-base font-semibold text-white mt-1">Pilot Deployment</h3>
+          <p class="text-sm text-gray-400 mt-2">Pilot launch in Punjab flood-prone areas, real-world testing, user feedback, and final refinements.</p>
+         </div>
+        </div>
+        <div class="absolute left-3 md:left-1/2 md:-translate-x-1/2 w-10 h-10 rounded-full bg-navy border-2 border-green-400 flex items-center justify-center z-10"><span class="text-xs font-bold text-green-400">5</span>
+        </div>
+        <div class="md:w-1/2 md:pl-12"></div>
+       </div>
+      </div>
+     </div>
+    </div>
+   </section><!-- ===================== BUDGET ===================== -->
+   <section id="page-budget" class="page-section hidden min-h-full pt-16">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-12 md:py-20">
+     <div class="text-center mb-12 anim-fade-up"><span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-yellow-500/10 border border-yellow-500/20 text-yellow-400 text-xs font-mono mb-4"> <i data-lucide="indian-rupee" class="w-3.5 h-3.5"></i> BUDGET </span>
+      <h2 class="text-3xl sm:text-4xl font-bold text-white">Project Budget</h2>
+      <p class="mt-3 text-gray-400">Estimated investment: <span class="text-accent font-mono font-bold text-lg">₹2–3 Lakhs</span></p>
+     </div>
+     <div class="max-w-3xl mx-auto">
+      <div class="grid sm:grid-cols-2 gap-4">
+       <div class="p-5 rounded-2xl bg-white/[0.03] border border-white/5 card-hover anim-fade-up delay-1">
+        <div class="flex items-center gap-3 mb-3">
+         <div class="w-10 h-10 rounded-lg bg-safety/10 flex items-center justify-center"><i data-lucide="server" class="w-5 h-5 text-safety"></i>
+         </div>
+         <h3 class="text-sm font-semibold text-white">Server Hosting</h3>
+        </div>
+        <p class="text-xs text-gray-400">Cloud infrastructure for backend services, data sync, and API management.</p>
+       </div>
+       <div class="p-5 rounded-2xl bg-white/[0.03] border border-white/5 card-hover anim-fade-up delay-2">
+        <div class="flex items-center gap-3 mb-3">
+         <div class="w-10 h-10 rounded-lg bg-accent/10 flex items-center justify-center"><i data-lucide="satellite" class="w-5 h-5 text-accent"></i>
+         </div>
+         <h3 class="text-sm font-semibold text-white">Satellite APIs</h3>
+        </div>
+        <p class="text-xs text-gray-400">Access to real-time satellite imagery and flood monitoring data streams.</p>
+       </div>
+       <div class="p-5 rounded-2xl bg-white/[0.03] border border-white/5 card-hover anim-fade-up delay-3">
+        <div class="flex items-center gap-3 mb-3">
+         <div class="w-10 h-10 rounded-lg bg-seafoam/10 flex items-center justify-center"><i data-lucide="cloud" class="w-5 h-5 text-seafoam"></i>
+         </div>
+         <h3 class="text-sm font-semibold text-white">Cloud Storage</h3>
+        </div>
+        <p class="text-xs text-gray-400">Map tile storage, hazard data archives, and user report databases.</p>
+       </div>
+       <div class="p-5 rounded-2xl bg-white/[0.03] border border-white/5 card-hover anim-fade-up delay-4">
+        <div class="flex items-center gap-3 mb-3">
+         <div class="w-10 h-10 rounded-lg bg-purple-500/10 flex items-center justify-center"><i data-lucide="smartphone" class="w-5 h-5 text-purple-400"></i>
+         </div>
+         <h3 class="text-sm font-semibold text-white">Devices &amp; Testing</h3>
+        </div>
+        <p class="text-xs text-gray-400">Test devices, field testing equipment, and pilot deployment logistics.</p>
+       </div>
+      </div>
+      <div class="mt-8 p-6 rounded-2xl bg-gradient-to-r from-accent/5 to-safety/5 border border-white/5 text-center anim-fade-up delay-5">
+       <p class="text-sm text-gray-300">All funds directed toward <span class="text-white font-semibold">building a production-ready disaster navigation system</span> that can be deployed in real emergency situations across India.</p>
+      </div>
+     </div>
+    </div>
+   </section><!-- ===================== STARTUP ===================== -->
+   <section id="page-startup" class="page-section hidden min-h-full pt-16">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-12 md:py-20">
+     <div class="text-center mb-12 anim-fade-up"><span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-accent/10 border border-accent/20 text-accent text-xs font-mono mb-4"> <i data-lucide="rocket" class="w-3.5 h-3.5"></i> STARTUP VISION </span>
+      <h2 class="text-3xl sm:text-4xl font-bold text-white">Building the Future</h2>
+      <p class="mt-3 text-gray-400 max-w-2xl mx-auto">From university project to India's leading disaster-tech startup.</p>
+     </div>
+     <div class="grid md:grid-cols-2 gap-6 mb-10">
+      <div class="p-6 rounded-2xl bg-gradient-to-b from-accent/5 to-transparent border border-accent/10 card-hover anim-fade-up delay-1"><i data-lucide="building-2" class="w-8 h-8 text-accent mb-4"></i>
+       <h3 class="text-lg font-semibold text-white mb-2">Disaster-Tech Startup</h3>
+       <p class="text-sm text-gray-400">Evolve FRN from an academic project into a full-fledged technology company focused on disaster management solutions.</p>
+      </div>
+      <div class="p-6 rounded-2xl bg-gradient-to-b from-safety/5 to-transparent border border-safety/10 card-hover anim-fade-up delay-2"><i data-lucide="landmark" class="w-8 h-8 text-safety mb-4"></i>
+       <h3 class="text-lg font-semibold text-white mb-2">Government SaaS Model</h3>
+       <p class="text-sm text-gray-400">Software-as-a-Service platform for state and national disaster management authorities with customizable deployment options.</p>
+      </div>
+      <div class="p-6 rounded-2xl bg-gradient-to-b from-seafoam/5 to-transparent border border-seafoam/10 card-hover anim-fade-up delay-3"><i data-lucide="shield" class="w-8 h-8 text-seafoam mb-4"></i>
+       <h3 class="text-lg font-semibold text-white mb-2">NDMA Integration</h3>
+       <p class="text-sm text-gray-400">Direct integration with the National Disaster Management Authority for real-time data exchange and coordinated response.</p>
+      </div>
+      <div class="p-6 rounded-2xl bg-gradient-to-b from-green-500/5 to-transparent border border-green-500/10 card-hover anim-fade-up delay-4"><i data-lucide="indian-rupee" class="w-8 h-8 text-green-400 mb-4"></i>
+       <h3 class="text-lg font-semibold text-white mb-2">Revenue Streams</h3>
+       <p class="text-sm text-gray-400">Sustainable business through government contracts, API licensing, analytics dashboards, and premium enterprise features.</p>
+      </div>
+     </div>
+     <div class="rounded-2xl bg-white/[0.03] border border-white/5 p-8 text-center anim-fade-up delay-5">
+      <svg class="w-16 h-16 mx-auto mb-4" viewbox="0 0 64 64" fill="none"><circle cx="32" cy="32" r="28" stroke="#f97316" stroke-width="2" opacity="0.3" /> <path d="M32 10 L36 26 L52 26 L38 36 L42 52 L32 42 L22 52 L26 36 L12 26 L28 26 Z" fill="#f97316" opacity="0.6" />
+      </svg>
+      <h3 class="text-xl font-bold text-white mb-2">Vision 2026</h3>
+      <p class="text-sm text-gray-400 max-w-lg mx-auto">Become India's trusted disaster navigation platform — saving lives through technology, verified data, and community-powered intelligence.</p>
+     </div>
+    </div>
+   </section><!-- ===================== TEAM ===================== -->
+   <section id="page-team" class="page-section hidden min-h-full pt-16">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-12 md:py-20">
+     <div class="text-center mb-12 anim-fade-up"><span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-purple-500/10 border border-purple-500/20 text-purple-400 text-xs font-mono mb-4"> <i data-lucide="users" class="w-3.5 h-3.5"></i> THE TEAM </span>
+      <h2 class="text-3xl sm:text-4xl font-bold text-white" id="team-heading">Life Warriors</h2>
+      <p class="mt-3 text-gray-400">Department of Computer Applications</p>
+     </div>
+     <div class="grid grid-cols-2 md:grid-cols-4 gap-6 max-w-3xl mx-auto">
+      <div class="text-center anim-fade-up delay-1">
+       <div class="w-24 h-24 mx-auto rounded-2xl bg-gradient-to-br from-pink-500/20 to-accent/20 border border-white/10 flex items-center justify-center mb-4 card-hover"><span class="text-3xl">👩‍💻</span>
+       </div>
+       <h3 class="text-sm font-semibold text-white">Muskan</h3>
+       <p class="text-xs text-gray-500 font-mono mt-1">Team Member</p>
+      </div>
+      <div class="text-center anim-fade-up delay-2">
+       <div class="w-24 h-24 mx-auto rounded-2xl bg-gradient-to-br from-safety/20 to-seafoam/20 border border-white/10 flex items-center justify-center mb-4 card-hover"><span class="text-3xl">👩‍💻</span>
+       </div>
+       <h3 class="text-sm font-semibold text-white">Tisha</h3>
+       <p class="text-xs text-gray-500 font-mono mt-1">Team Member</p>
+      </div>
+      <div class="text-center anim-fade-up delay-3">
+       <div class="w-24 h-24 mx-auto rounded-2xl bg-gradient-to-br from-purple-500/20 to-pink-500/20 border border-white/10 flex items-center justify-center mb-4 card-hover"><span class="text-3xl">👩‍💻</span>
+       </div>
+       <h3 class="text-sm font-semibold text-white">Nakita</h3>
+       <p class="text-xs text-gray-500 font-mono mt-1">Team Member</p>
+      </div>
+      <div class="text-center anim-fade-up delay-4">
+       <div class="w-24 h-24 mx-auto rounded-2xl bg-gradient-to-br from-green-500/20 to-safety/20 border border-white/10 flex items-center justify-center mb-4 card-hover"><span class="text-3xl">👨‍💻</span>
+       </div>
+       <h3 class="text-sm font-semibold text-white">Akashdeep</h3>
+       <p class="text-xs text-gray-500 font-mono mt-1">Team Member</p>
+      </div>
+     </div>
+     <div class="mt-12 text-center anim-fade-up delay-5">
+      <div class="inline-flex items-center gap-3 px-6 py-3 rounded-full bg-white/[0.03] border border-white/5"><i data-lucide="graduation-cap" class="w-5 h-5 text-accent"></i> <span class="text-sm text-gray-300">Department of Computer Applications</span>
+      </div>
+     </div>
+    </div>
+   </section><!-- ===================== REFERENCES ===================== -->
+   <section id="page-references" class="page-section hidden min-h-full pt-16">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-12 md:py-20">
+     <div class="text-center mb-12 anim-fade-up"><span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-gray-500/10 border border-gray-500/20 text-gray-400 text-xs font-mono mb-4"> <i data-lucide="book-open" class="w-3.5 h-3.5"></i> REFERENCES </span>
+      <h2 class="text-3xl sm:text-4xl font-bold text-white">Sources &amp; References</h2>
+     </div>
+     <div class="max-w-2xl mx-auto space-y-4">
+      <div class="p-4 rounded-xl bg-white/[0.03] border border-white/5 flex items-center gap-4 card-hover anim-fade-up delay-1">
+       <div class="w-10 h-10 rounded-lg bg-green-500/10 flex items-center justify-center flex-shrink-0"><i data-lucide="map" class="w-5 h-5 text-green-400"></i>
+       </div>
+       <div>
+        <h3 class="text-sm font-semibold text-white">OpenStreetMap</h3>
+        <p class="text-xs text-gray-500">Open geographic data for map tiles, road networks, and spatial information.</p>
+       </div>
+      </div>
+      <div class="p-4 rounded-xl bg-white/[0.03] border border-white/5 flex items-center gap-4 card-hover anim-fade-up delay-2">
+       <div class="w-10 h-10 rounded-lg bg-safety/10 flex items-center justify-center flex-shrink-0"><i data-lucide="landmark" class="w-5 h-5 text-safety"></i>
+       </div>
+       <div>
+        <h3 class="text-sm font-semibold text-white">Government Disaster APIs</h3>
+        <p class="text-xs text-gray-500">NDMA, IMD, and state-level flood data and early warning systems.</p>
+       </div>
+      </div>
+      <div class="p-4 rounded-xl bg-white/[0.03] border border-white/5 flex items-center gap-4 card-hover anim-fade-up delay-3">
+       <div class="w-10 h-10 rounded-lg bg-accent/10 flex items-center justify-center flex-shrink-0"><i data-lucide="satellite" class="w-5 h-5 text-accent"></i>
+       </div>
+       <div>
+        <h3 class="text-sm font-semibold text-white">Satellite Data Sources</h3>
+        <p class="text-xs text-gray-500">ISRO, Sentinel-1 SAR, and NASA flood mapping data for hazard zone identification.</p>
+       </div>
+      </div>
+      <div class="p-4 rounded-xl bg-white/[0.03] border border-white/5 flex items-center gap-4 card-hover anim-fade-up delay-4">
+       <div class="w-10 h-10 rounded-lg bg-purple-500/10 flex items-center justify-center flex-shrink-0"><i data-lucide="git-branch" class="w-5 h-5 text-purple-400"></i>
+       </div>
+       <div>
+        <h3 class="text-sm font-semibold text-white">GraphHopper</h3>
+        <p class="text-xs text-gray-500">Open-source routing engine for customized safety-weighted pathfinding.</p>
+       </div>
+      </div>
+      <div class="p-4 rounded-xl bg-white/[0.03] border border-white/5 flex items-center gap-4 card-hover anim-fade-up delay-5">
+       <div class="w-10 h-10 rounded-lg bg-seafoam/10 flex items-center justify-center flex-shrink-0"><i data-lucide="layers" class="w-5 h-5 text-seafoam"></i>
+       </div>
+       <div>
+        <h3 class="text-sm font-semibold text-white">MapLibre</h3>
+        <p class="text-xs text-gray-500">Open-source mapping library for interactive, customizable map rendering.</p>
+       </div>
+      </div>
+     </div>
+    </div>
+   </section><!-- ===================== FOOTER ===================== -->
+   <footer class="border-t border-white/5 bg-navy/80">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-10">
+     <div class="grid md:grid-cols-3 gap-8 mb-8">
+      <div>
+       <div class="flex items-center gap-2 mb-4">
+        <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-accent to-safety flex items-center justify-center"><i data-lucide="navigation" class="w-4 h-4 text-white"></i>
+        </div><span class="font-mono font-bold text-white" id="footer-title">FRN</span>
+       </div>
+       <p class="text-sm text-gray-500 leading-relaxed" id="footer-desc">Flood Relief Navigator — A disaster navigation platform by the Life Warriors team.</p>
+      </div>
+      <div>
+       <h4 class="text-sm font-semibold text-white mb-3">Quick Links</h4>
+       <div class="flex flex-col gap-2 text-sm text-gray-500"><a class="hover:text-gray-300 cursor-pointer transition-colors" onclick="navigateTo('home')">Home</a> <a class="hover:text-gray-300 cursor-pointer transition-colors" onclick="navigateTo('solution')">Solution</a> <a class="hover:text-gray-300 cursor-pointer transition-colors" onclick="navigateTo('features')">Features</a> <a class="hover:text-gray-300 cursor-pointer transition-colors" onclick="navigateTo('team')">Team</a>
+       </div>
+      </div>
+      <div>
+       <h4 class="text-sm font-semibold text-white mb-3">Project Credits</h4>
+       <p class="text-sm text-gray-500">Department of Computer Applications</p>
+       <p class="text-sm text-gray-500 mt-1" id="footer-team">Team: <span class="text-gray-400">Life Warriors</span></p>
+       <p class="text-sm text-gray-500 mt-1">Members: Muskan, Tisha, Nakita, Akashdeep</p>
+      </div>
+     </div>
+     <div class="section-divider mb-6"></div>
+     <div class="flex flex-col sm:flex-row justify-between items-center gap-4">
+      <p class="text-xs text-gray-600 font-mono">© 2025 Flood Relief Navigator. All rights reserved.</p>
+      <p class="text-sm text-gray-400 font-semibold flex items-center gap-2" id="footer-thanks"><i data-lucide="heart" class="w-4 h-4 text-accent"></i> Thank You — <span id="footer-team-name">Life Warriors</span></p>
+     </div>
+    </div>
+   </footer>
+  </div>
+  <script>
+    // Default configuration
+    const defaultConfig = {
+      project_title: 'FRN',
+      tagline: '"Navigating floods with safety, clarity, and trust."',
+      team_name: 'Life Warriors',
+      background_color: '#0a1628',
+      surface_color: '#0f2340',
+      text_color: '#e2e8f0',
+      primary_action_color: '#f97316',
+      secondary_action_color: '#3b82f6'
+    };
+
+    // Page navigation
+    let currentPage = 'home';
+
+    function navigateTo(page) {
+      document.querySelectorAll('.page-section').forEach(s => s.classList.add('hidden'));
+      const target = document.getElementById('page-' + page);
+      if (target) {
+        target.classList.remove('hidden');
+        currentPage = page;
+      }
+      // Update nav active state
+      document.querySelectorAll('[data-nav]').forEach(l => l.classList.remove('active'));
+      const activeNav = document.querySelector('[data-nav="' + page + '"]');
+      if (activeNav) activeNav.classList.add('active');
+      // Scroll to top
+      document.getElementById('app-root').scrollTop = 0;
+      // Re-init icons for the new page
+      lucide.createIcons();
+    }
+
+    function closeMobile() {
+      document.getElementById('mob-menu').classList.remove('open');
+    }
+
+    document.getElementById('mob-toggle').addEventListener('click', function() {
+      document.getElementById('mob-menu').classList.toggle('open');
+    });
+
+    // Element SDK
+    function applyConfig(config) {
+      const title = config.project_title || defaultConfig.project_title;
+      const tagline = config.tagline || defaultConfig.tagline;
+      const teamName = config.team_name || defaultConfig.team_name;
+      const bg = config.background_color || defaultConfig.background_color;
+      const surface = config.surface_color || defaultConfig.surface_color;
+      const textColor = config.text_color || defaultConfig.text_color;
+      const primary = config.primary_action_color || defaultConfig.primary_action_color;
+      const secondary = config.secondary_action_color || defaultConfig.secondary_action_color;
+
+      // Text updates
+      const navTitle = document.getElementById('nav-title');
+      if (navTitle) navTitle.textContent = title;
+      const footerTitle = document.getElementById('footer-title');
+      if (footerTitle) footerTitle.textContent = title;
+      const heroTagline = document.getElementById('hero-tagline');
+      if (heroTagline) heroTagline.textContent = tagline;
+      const teamHeading = document.getElementById('team-heading');
+      if (teamHeading) teamHeading.textContent = teamName;
+      const footerTeamName = document.getElementById('footer-team-name');
+      if (footerTeamName) footerTeamName.textContent = teamName;
+
+      // Colors
+      document.documentElement.style.setProperty('--bg', bg);
+      document.body.style.backgroundColor = bg;
+      document.body.style.color = textColor;
+    }
+
+    if (window.elementSdk) {
+      window.elementSdk.init({
+        defaultConfig: defaultConfig,
+        onConfigChange: async (config) => {
+          applyConfig(config);
+        },
+        mapToCapabilities: (config) => ({
+          recolorables: [
+            {
+              get: () => config.background_color || defaultConfig.background_color,
+              set: (v) => { config.background_color = v; window.elementSdk.setConfig({ background_color: v }); }
+            },
+            {
+              get: () => config.surface_color || defaultConfig.surface_color,
+              set: (v) => { config.surface_color = v; window.elementSdk.setConfig({ surface_color: v }); }
+            },
+            {
+              get: () => config.text_color || defaultConfig.text_color,
+              set: (v) => { config.text_color = v; window.elementSdk.setConfig({ text_color: v }); }
+            },
+            {
+              get: () => config.primary_action_color || defaultConfig.primary_action_color,
+              set: (v) => { config.primary_action_color = v; window.elementSdk.setConfig({ primary_action_color: v }); }
+            },
+            {
+              get: () => config.secondary_action_color || defaultConfig.secondary_action_color,
+              set: (v) => { config.secondary_action_color = v; window.elementSdk.setConfig({ secondary_action_color: v }); }
+            }
+          ],
+          borderables: [],
+          fontEditable: undefined,
+          fontSizeable: undefined
+        }),
+        mapToEditPanelValues: (config) => new Map([
+          ['project_title', config.project_title || defaultConfig.project_title],
+          ['tagline', config.tagline || defaultConfig.tagline],
+          ['team_name', config.team_name || defaultConfig.team_name]
+        ])
+      });
+    }
+
+    // Initialize icons
+    lucide.createIcons();
+    applyConfig(defaultConfig);
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9dc9016460c75994',t:'MTc3MzU1MTM2MS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>

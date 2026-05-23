@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Welcome Login</title>
+
+<style>
+    body{
+        height:100vh;
+        display:flex;
+        justify-content:center;
+        align-items:center;
+        background: linear-gradient(135deg,#ff7e5f,#feb47b);
+        font-family: Arial;
+    }
+
+    .box{
+        background:white;
+        padding:30px;
+        border-radius:15px;
+        width:320px;
+        text-align:center;
+    }
+
+    input{
+        width:90%;
+        padding:10px;
+        margin:10px 0;
+    }
+
+    button{
+        padding:10px 20px;
+        background:#ff7e5f;
+        color:white;
+        border:none;
+        border-radius:8px;
+        cursor:pointer;
+    }
+
+    #message{
+        margin-top:15px;
+        font-weight:bold;
+    }
+</style>
+</head>
+<body>
+
+<div class="box">
+    <h2>Login</h2>
+
+    <form onsubmit="return login()">
+        <input type="text" id="username" placeholder="Username">
+        <input type="password" id="password" placeholder="Password">
+
+        <button type="submit">Login</button>
+    </form>
+
+    <p id="message"></p>
+</div>
+<script>
+    function login(){
+        let c=document.getElementById("username").value;
+        let v=document.getElementById("password").value;
+        let user="admin";
+        let pass="1234";
+        if(c===user && v===pass){
+            document.querySelector("form").style.display="none";
+            document.getElementById("message").innerText="logined";
+            return false;
+
+        }else{
+            document.getElementById("message").innerText='wrong login credentials';
+            return false;
+            
+        }
+    }
+</script>
+
+</body>
+</html>
